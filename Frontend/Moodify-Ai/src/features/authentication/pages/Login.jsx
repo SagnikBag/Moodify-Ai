@@ -8,9 +8,30 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
+  
   const [loading,setLoading] = useState(false);
   const [error,setError] = useState(null);
   
+  const handleSubmit = async(e)=>{
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try{
+      const response = await loginUser({
+        email,password
+      });
+
+      if(response.success){
+        navigate('/dashboard');
+      }
+
+    }catch(error){
+      setError(error.response?.data?.message || "Login failed. Please try again.");
+    }finally{
+      setLoading(false);
+    }
+  }
 
   return (
   <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
@@ -29,7 +50,7 @@ const Login = () => {
         Login to continue your musical journey.
       </p>
 
-      <form>
+      <form onSubmit = {handleSubmit}>
         <div className="mb-5">
           <label className="block text-white mb-2">
             Email Address
@@ -58,9 +79,19 @@ const Login = () => {
           />
         </div>
 
-        <button className="w-full bg-purple-600 text-white font-semibold p-3 rounded-lg">
-          Login
-        </button>
+        {error && (
+        <p className="text-red-400 text-sm mb-4">
+        {error}
+        </p>
+    )}
+
+        <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-purple-600 text-white font-semibold p-3 rounded-lg"
+          >
+            {loading ? "Logging in..." : "Login"}
+          </button>
       </form>
 
       <p className="text-zinc-400 text-center mt-6">

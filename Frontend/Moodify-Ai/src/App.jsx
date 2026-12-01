@@ -1,10 +1,13 @@
 import "./App.css"
-import Login from './features/authentication/pages/Login.jsx'
+
+import Register from './features/authentication/pages/register.jsx';
 
 function App() {
   return (
     <>
-   <Login />
+  
+   <Register />
+
     </>
   )
 }
