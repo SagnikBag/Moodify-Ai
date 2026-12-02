@@ -13,6 +13,19 @@ const register = () => {
     const [loading,setLoading] = useState(false);
     const [error,setError] = useState('');
     const navigate = useNavigate();
+
+
+    const handleSubmit = async (e) =>{
+      e.preventDefault();
+
+      setError('');
+
+      if(password !==confirmPassword){
+        setError('Passwords do not match');
+        return;
+      }
+      console.log
+    }
   
     return (
   <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
