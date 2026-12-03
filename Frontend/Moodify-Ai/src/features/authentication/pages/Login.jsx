@@ -1,13 +1,15 @@
 import React from 'react';
 import {Link, useNavigate} from 'react-router-dom';
 import {useState} from 'react';
-import {loginUser} from '../services/auth.api.js';
+import {loginUser,getCurrentUser} from '../services/auth.api.js';
+import useAuth from '../hooks/useAuth.js';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
+  const {setUser} = useAuth();
   
   const [loading,setLoading] = useState(false);
   const [error,setError] = useState(null);
@@ -23,6 +25,10 @@ const Login = () => {
       });
 
       if(response.success){
+
+        const userResponse = await getCurrentUser();
+        setUser(userResponse.user);
+
         navigate('/dashboard');
       }
 

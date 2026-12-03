@@ -3,7 +3,7 @@ import {Link, useNavigate} from 'react-router-dom'
 import {useState} from 'react'
 import {registerUser} from '../services/auth.api.js'
 
-const register = () => {
+const Register = () => {
     
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
@@ -18,13 +18,34 @@ const register = () => {
     const handleSubmit = async (e) =>{
       e.preventDefault();
 
+     
+
       setError('');
 
       if(password !==confirmPassword){
         setError('Passwords do not match');
         return;
       }
-      console.log
+      setLoading(true);
+
+      try{
+        const response = await registerUser({
+          username,
+          email,
+          password
+        })
+        if(response.success){
+          navigate('/login');
+        }
+      }catch(error){
+
+        setError(error.response?.data?.message ||
+          "An error occurred Please try again later"
+        );
+
+      }finally{
+        setLoading(false);
+      }
     }
   
     return (
@@ -44,7 +65,7 @@ const register = () => {
         Join Moodify AI and enjoy music with your mood.
       </p>
 
-      <form>
+      <form onSubmit={handleSubmit}>
 
         <div className="mb-5">
           <label className="block text-white mb-2">Username</label>
@@ -90,11 +111,17 @@ const register = () => {
           />
         </div>
 
+        {error && (
+        <p className="text-red-400 text-sm mb-4">
+          {error}
+        </p>
+        )}
         <button
           type="submit"
+          disabled={loading}
           className="w-full bg-purple-600 text-white font-semibold p-3 rounded-lg"
         >
-          Register
+          {loading? "Creating Account...": "Register"}
         </button>
 
       </form>
@@ -112,4 +139,4 @@ const register = () => {
   
 }
 
-export default register
+export default Register

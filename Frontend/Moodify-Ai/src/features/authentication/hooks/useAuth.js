@@ -1,37 +1,10 @@
-import {useState, useEffect} from 'react';
-import {getCurrentUser} from '../services/auth.api.js';
+import {useContext} from 'react'
+import AuthContext from '../../../context/AuthContext.jsx';
 
-function useAuth(){
-    const [user, setUser] = useState(null);
+const useAuth = ()=>{
+    const context = useContext(AuthContext);
 
-    const [loading, setLoading] = useState(true);
-
-    useEffect(()=>{
-
-        const checkUser = async()=>{
-            try{
-                const currentUser = await getCurrentUser();
-                setUser(currentUser.user);
-                
-            }
-            catch(error){
-                setUser(null);
-               
-            }finally{
-                setLoading(false)
-            }
-        }
-
-        checkUser();
-    },[])
-
-    return {
-        user,
-        loading,
-        setUser,
-        isAuthenticated: !!user
-    };
-
-}
+    return context;
+};
 
 export default useAuth;

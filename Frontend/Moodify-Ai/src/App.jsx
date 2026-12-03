@@ -1,12 +1,11 @@
 import "./App.css"
-
-import Register from './features/authentication/pages/register.jsx';
+import AppRoutes from "./routes/AppRoutes"
 
 function App() {
   return (
     <>
-  
-   <Register />
+    
+    <AppRoutes/>
 
     </>
   )
