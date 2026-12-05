@@ -1,22 +1,48 @@
-import React from 'react'
-import useAuth from '../hooks/useAuth.js';
-import {Navigate} from 'react-router-dom';
+// import React from 'react'
+// import useAuth from '../hooks/useAuth.js';
+// import {Navigate} from 'react-router-dom';
 
-const ProtectedRoute = ({children}) => {
+// const ProtectedRoute = ({children}) => {
 
-    const {user, loading} = useAuth();
+//     const {user, loading} = useAuth();
 
-    if(loading){
-        return <div>Loading...</div>
-    }
+//     console.log('ProtectedRoute - user:', user);
+//     console.log('ProtectedRoute - loading:', loading);
 
-    if(!user){
-        return <Navigate to="/login" replace />
-    }
+//     if(loading){
+//         return <div>Loading...</div>
+//     }
 
-  return (
-    <>{children}</>
-  )
-}
+//     if(!user){
+//         return <Navigate to="/login" replace />
+//     }
 
-export default ProtectedRoute
+//   return (
+//     <>{children}</>
+//   )
+// }
+
+// export default ProtectedRoute
+
+import { Navigate } from "react-router-dom";
+import useAuth from "../hooks/useAuth.js";
+
+const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  console.log("User:", user);
+  console.log("Loading:", loading);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (user === null) {
+    console.log("Redirecting to Login...");
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+};
+
+export default ProtectedRoute;

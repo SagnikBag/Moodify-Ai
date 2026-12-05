@@ -4,23 +4,68 @@ import Login from '../features/authentication/pages/Login.jsx';
 import Register from '../features/authentication/pages/Register.jsx';
 import Dashboard from '../features/dashboard/pages/Dashboard.jsx';
 import ProtectedRoute from '../features/authentication/components/ProtectedRoute.jsx';
+import MusicLibrary from '../features/Music/MusicLibrary.jsx'
+import UploadSong from '../features/Music/UploadSong.jsx'
+import MoodDetection from '../features/mood-detection/pages/MoodDetection.jsx'
+import MainLayout from '../components/layout/MainLayout.jsx'
+
 const AppRoutes = () => {
   return (
     <Routes>
-        <Route path='/' element={<Navigate to="/register" replace />} />
-        <Route path="/login" element={<Login/>}/>
-        <Route path="/register" element={<Register/>}/>
+       <Route path="/" element={<Navigate to="/register" replace />} />
 
-        <Route
-          path='/dashboard'
-          element={
-            <ProtectedRoute>
-              <Dashboard/>
-            </ProtectedRoute>
-          }
-        />  
-          
-    </Routes>    
+      {/* Public Routes */}
+      <Route path="/register" element={<Register />} />
+      <Route path="/login" element={<Login />} />
+
+
+
+      {/* Protected Routes */}
+     <Route path='/dashboard' element ={
+      
+        <ProtectedRoute>
+          <MainLayout>
+            <Dashboard/>
+          </MainLayout>
+        </ProtectedRoute>
+      
+    }/> 
+    
+    <Route path='/music' element ={
+      <ProtectedRoute>
+        <MainLayout>
+          <MusicLibrary/>
+        </MainLayout>
+      </ProtectedRoute>
+    }/>
+
+    <Route path='/upload' element = {
+      <ProtectedRoute>
+        
+          <UploadSong/>
+        
+      </ProtectedRoute>
+    }/>
+      
+    <Route path='/mood-detection' element = {
+      <ProtectedRoute>
+        <MainLayout>
+          <MoodDetection/>
+        </MainLayout>
+      </ProtectedRoute>
+    }/>
+
+    <Route path='/profile' element={
+      <ProtectedRoute>
+        <MainLayout>
+          <h1 className='text-3xl font-bold text-white'>Profile Page</h1>
+        </MainLayout>
+      </ProtectedRoute>
+    }/>
+    </Routes>
+   
+        
+    
   )
 }
 

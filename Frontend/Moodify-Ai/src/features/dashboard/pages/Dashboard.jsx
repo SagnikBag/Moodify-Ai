@@ -1,6 +1,7 @@
 import React from 'react'
 import useAuth from '../../authentication/hooks/useAuth.js';
 import { useNavigate } from 'react-router-dom';
+import MainLayout from '../../../components/layout/MainLayout.jsx';
 
 const Dashboard = () => {
   const {user,logout} = useAuth();
@@ -17,7 +18,8 @@ const Dashboard = () => {
   }
 
   return (
-       <div className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center gap-6">
+    <MainLayout>
+        <div className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center gap-6">
 
       <h1 className="text-3xl font-bold">
         Welcome to Moodify AI 🎵
@@ -35,6 +37,8 @@ const Dashboard = () => {
       </button>
 
     </div>
+    
+    </MainLayout>
   )
 }
 
