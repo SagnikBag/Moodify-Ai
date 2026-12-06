@@ -3,6 +3,7 @@ import React from "react";
 
 const UploadSong = () => {
 
+  console.log("UploadSong rendered");
   return (
     <div className="max-w-3xl mx-auto">
 

@@ -18,10 +18,10 @@ const Dashboard = () => {
   }
 
   return (
-    <MainLayout>
+    
         <div className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center gap-6">
 
-      <h1 className="text-3xl font-bold">
+  <h1 className="text-3xl font-bold">
         Welcome to Moodify AI 🎵
       </h1>
 
@@ -35,10 +35,11 @@ const Dashboard = () => {
       >
         Logout
       </button>
+     
 
     </div>
     
-    </MainLayout>
+  
   )
 }
 

@@ -2,6 +2,7 @@ import React from 'react'
 import {NavLink} from 'react-router-dom';
 
 const Sidebar = () => {
+
   return (
     <aside className="w-64 min-h-screen bg-zinc-950 border-r border-zinc-800 text-white p-6">
 

@@ -10,6 +10,8 @@ import MoodDetection from '../features/mood-detection/pages/MoodDetection.jsx'
 import MainLayout from '../components/layout/MainLayout.jsx'
 
 const AppRoutes = () => {
+
+  console.log("MainLayout imported:", MainLayout);
   return (
     <Routes>
        <Route path="/" element={<Navigate to="/register" replace />} />
@@ -23,27 +25,32 @@ const AppRoutes = () => {
       {/* Protected Routes */}
      <Route path='/dashboard' element ={
       
-        <ProtectedRoute>
-          <MainLayout>
-            <Dashboard/>
-          </MainLayout>
-        </ProtectedRoute>
+    <ProtectedRoute>
+        <MainLayout>
+          <Dashboard/>
+        </MainLayout>
+           
+       
+    </ProtectedRoute>
       
     }/> 
     
     <Route path='/music' element ={
       <ProtectedRoute>
-        <MainLayout>
+       <> 
+       {console.log("Upload Route Song Rendered")}
+       <MainLayout>
           <MusicLibrary/>
         </MainLayout>
+       </>
       </ProtectedRoute>
     }/>
 
     <Route path='/upload' element = {
       <ProtectedRoute>
-        
-          <UploadSong/>
-        
+        <MainLayout>
+        <UploadSong/>
+        </MainLayout>
       </ProtectedRoute>
     }/>
       
