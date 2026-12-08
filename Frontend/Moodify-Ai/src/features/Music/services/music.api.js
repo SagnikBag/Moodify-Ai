@@ -5,3 +5,9 @@ export const uploadSong = async (formData)=>{
 
     return response.data
 }
+
+export const getAllSongs = async ()=>{
+    const response = await api.get("/songs");
+
+    return response.data
+}
