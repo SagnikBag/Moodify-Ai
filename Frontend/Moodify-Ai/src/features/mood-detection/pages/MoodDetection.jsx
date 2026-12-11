@@ -1,10 +1,12 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState,useEffect } from "react";
 
 const MoodDetection = () => {
   const videoRef = useRef(null);
 
   const [cameraOn, setCameraOn] = useState(false);
   const [error, setError] = useState("");
+  const [faceDetected,setFaceDetected] = useState(false);
+  const [facialExpression, setFacialExpression] = useState("Unknown");
 
   const startCamera = async () => {
     try {
@@ -35,7 +37,86 @@ const MoodDetection = () => {
   }
 
   setCameraOn(false);
-};
+  };
+  const detectFace = ()=>{
+    const video = videoRef.current;
+    const faceLandmarker = faceLandmarker.current;
+
+    if(!video || !faceLandmarker){
+      return;
+    }
+
+    if(video.readyState >=2) {
+      const results = faceLandmarker.detectForVideo(
+        video,
+        performance.now()
+
+      );
+
+      const hasFace = results.faceLandmarks.length>0;
+
+      setFaceDetected(hasFace);
+
+      if(hasFace){
+        console.log("Face Detected!");
+      }else{
+        console.log("No face Detected")
+      }
+
+      if(results.faceLandmarks.length > 0){
+        console.log("Face Detected!");
+        console.log("Face Landmarks:", results.faceLandmarks)
+      }else{
+        console.log("No Face Detected")
+      }
+    }
+
+    const results = faceLandmarker.detectForVideo(
+  video,
+  performance.now()
+);
+
+console.log("Blendshapes:", results.faceBlendshapes);
+if (results.faceBlendshapes.length > 0) {
+  const categories = results.faceBlendshapes[0].categories;
+
+  const smileLeft =
+    categories.find(item => item.categoryName === "mouthSmileLeft")?.score || 0;
+
+  const smileRight =
+    categories.find(item => item.categoryName === "mouthSmileRight")?.score || 0;
+
+  const smileScore = (smileLeft + smileRight) / 2;
+
+  if (smileScore > 0.5) {
+    setFacialExpression("Smiling 😊");
+  } else {
+    setFacialExpression("Neutral Expression 😐");
+  }
+}
+}
+
+  useEffect(() => {
+  let animationId;
+
+  const detectLoop = () => {
+    if (cameraOn && faceLandmarkerRef.current) {
+      detectFace();
+    }
+
+    if (cameraOn) {
+      animationId = requestAnimationFrame(detectLoop);
+    }
+  };
+
+  if (cameraOn) {
+    animationId = requestAnimationFrame(detectLoop);
+  }
+
+  return () => {
+    cancelAnimationFrame(animationId);
+  };
+}, [cameraOn]);
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white p-8">
@@ -69,7 +150,33 @@ const MoodDetection = () => {
           <p className="text-red-400 mt-3">{error}</p>
         )}
       </div>
-    </div>
+      <div className="mt-5 p-4 bg-zinc-800 rounded-lg">
+  <h3 className="text-lg font-semibold">
+    Face Detection Status
+  </h3>
+ 
+
+  {cameraOn ? (
+    faceDetected ? (
+      <p className="text-green-400 mt-2">
+        Face Detected! 😊
+      </p>
+    ) : (
+      <p className="text-yellow-400 mt-2">
+        No Face Detected
+      </p>
+    )
+  ) : (
+    <p className="text-zinc-400 mt-2">
+      Camera is Off
+    </p>
+  )}
+</div>
+
+<p className="text-purple-400 mt-3">
+  Facial Expression: {facialExpression}
+</p>
+</div>
   );
 };
 
