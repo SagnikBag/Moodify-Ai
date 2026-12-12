@@ -1,7 +1,10 @@
 import React, { useRef, useState,useEffect } from "react";
+import { getAllSongs } from "../../Music/services/music.api.js";
+import { createFaceLandmarker } from "../../mood-detection/pages/service/facedetection.js";
 
 const MoodDetection = () => {
   const videoRef = useRef(null);
+  const faceLandmarkerRef = useRef(null);
 
   const [cameraOn, setCameraOn] = useState(false);
   const [error, setError] = useState("");
@@ -9,6 +12,27 @@ const MoodDetection = () => {
   const [facialExpression, setFacialExpression] = useState("Unknown");
   const [detectedMood, setDetectedMood] = useState("Unknown");
 
+  const [songs, setSongs] = useState([]);
+  const [loadingSongs, setLoadingSongs] = useState(true);
+  const [recommendedSongs, setRecommendedSongs] = useState([]);
+
+  useEffect(() => {
+  const fetchSongs = async () => {
+    try {
+      const response = await getAllSongs();
+
+      console.log("Mood Detection Songs:", response);
+
+      setSongs(response.songs || []);
+    } catch (error) {
+      console.error("Failed to load songs:", error);
+    } finally {
+      setLoadingSongs(false);
+    }
+  };
+
+  fetchSongs();
+}, []);
   const startCamera = async () => {
     try {
       setError("");
@@ -39,65 +63,93 @@ const MoodDetection = () => {
 
   setCameraOn(false);
   };
-  const detectFace = ()=>{
-    const video = videoRef.current;
-    const faceLandmarker = faceLandmarker.current;
+const recommendSongs = (mood) => {
+  const matchingSongs = songs.filter(
+    (song) => song.finalMood === mood.toLowerCase()
+  );
 
-    if(!video || !faceLandmarker){
-      return;
+  setRecommendedSongs(matchingSongs);
+
+  console.log("Recommended Songs:", matchingSongs);
+};
+
+const detectFace = () => {
+  const video = videoRef.current;
+  const faceLandmarker = faceLandmarkerRef.current;
+
+  if (!video || !faceLandmarker) return;
+
+  if (video.readyState < 2) return;
+
+  const results = faceLandmarker.detectForVideo(
+    video,
+    performance.now()
+  );
+
+  const hasFace = results.faceLandmarks.length > 0;
+
+  setFaceDetected(hasFace);
+
+  // If no face is detected
+  if (!hasFace) {
+    setFacialExpression("Unknown");
+    setDetectedMood("Unknown");
+    return;
+  }
+
+  console.log("Face Detected!");
+  console.log("Face Landmarks:", results.faceLandmarks);
+
+  // Get facial expression scores
+  if (results.faceBlendshapes.length > 0) {
+    const categories = results.faceBlendshapes[0].categories;
+
+    const getScore = (name) =>
+      categories.find(
+        (item) => item.categoryName === name
+      )?.score || 0;
+
+    const smileScore =
+      (getScore("mouthSmileLeft") +
+        getScore("mouthSmileRight")) / 2;
+
+    const frownScore =
+      (getScore("mouthFrownLeft") +
+        getScore("mouthFrownRight")) / 2;
+
+    const browDownScore =
+      (getScore("browDownLeft") +
+        getScore("browDownRight")) / 2;
+
+    const mouthPressScore =
+      (getScore("mouthPressLeft") +
+        getScore("mouthPressRight")) / 2;
+
+    // Experimental expression rules
+    if (smileScore > 0.5) {
+      setFacialExpression("Smiling 😊");
+      setDetectedMood("Happy");
+      recommendSongs("happy");
+
+    } else if (frownScore > 0.5) {
+      setFacialExpression("Frowning 😟");
+      setDetectedMood("Sad");
+      recommendSongs("sad");
+    } else if (
+      browDownScore > 0.5 &&
+      mouthPressScore > 0.5
+    ) {
+      setFacialExpression("Angry Expression 😠");
+      setDetectedMood("Angry");
+      recommendSongs("angry");
+
+    } else {
+      setFacialExpression("Neutral Expression 😐");
+      setDetectedMood("Neutral");
+      recommendSongs("neutral");
     }
-
-    if(video.readyState >=2) {
-      const results = faceLandmarker.detectForVideo(
-        video,
-        performance.now()
-
-      );
-
-      const hasFace = results.faceLandmarks.length>0;
-
-      setFaceDetected(hasFace);
-
-      if(hasFace){
-        console.log("Face Detected!");
-      }else{
-        console.log("No face Detected")
-      }
-
-      if(results.faceLandmarks.length > 0){
-        console.log("Face Detected!");
-        console.log("Face Landmarks:", results.faceLandmarks)
-      }else{
-        console.log("No Face Detected")
-      }
-    }
-
-    const results = faceLandmarker.detectForVideo(
-  video,
-  performance.now()
-);
-
-console.log("Blendshapes:", results.faceBlendshapes);
-if (results.faceBlendshapes.length > 0) {
-  const categories = results.faceBlendshapes[0].categories;
-
-  const smileLeft =
-    categories.find(item => item.categoryName === "mouthSmileLeft")?.score || 0;
-
-  const smileRight =
-    categories.find(item => item.categoryName === "mouthSmileRight")?.score || 0;
-
-  const smileScore = (smileLeft + smileRight) / 2;
-
-  if (smileScore > 0.5) {
-     setFacialExpression("Smiling 😊");
-  setDetectedMood("Happy");
-} else {
-  setFacialExpression("Neutral Expression 😐");
-  setDetectedMood("Neutral");
-}
-}
-}
+  }
+};
 
   useEffect(() => {
   let animationId;
@@ -183,6 +235,42 @@ if (results.faceBlendshapes.length > 0) {
 <p className="text-green-400 mt-3">
   Detected Mood: {detectedMood}
 </p>
+<div className="mt-8 bg-zinc-900 p-6 rounded-xl">
+  <h2 className="text-2xl font-bold mb-4">
+    Recommended Songs 🎵
+  </h2>
+
+  {loadingSongs ? (
+    <p className="text-zinc-400">
+      Loading songs...
+    </p>
+  ) : recommendedSongs.length === 0 ? (
+    <p className="text-zinc-400">
+      No matching songs found.
+    </p>
+  ) : (
+    <div className="flex flex-col gap-4">
+      {recommendedSongs.map((song) => (
+        <div
+          key={song._id}
+          className="bg-zinc-800 p-4 rounded-lg"
+        >
+          <h3 className="text-white font-semibold">
+            {song.title}
+          </h3>
+
+          <p className="text-zinc-400">
+            {song.artist}
+          </p>
+
+          <span className="text-green-400 text-sm">
+            {song.finalMood}
+          </span>
+        </div>
+      ))}
+    </div>
+  )}
+</div>
 </div>
   );
 };

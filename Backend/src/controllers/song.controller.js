@@ -63,9 +63,9 @@ async function uploadSong(req,res){
                 spectralCentroid: features.spectral_centroid,
                 zeroCrossingRate: features.zero_crossing_rate
             },
-            suggestedMood: "neutral",
-            finalMood: "neutral",
-            moodSourse: "user"
+            suggestedMood: features.mood,
+            finalMood: features.mood,
+            moodSource: "ai"
         })
 
         return res.status(201).json({

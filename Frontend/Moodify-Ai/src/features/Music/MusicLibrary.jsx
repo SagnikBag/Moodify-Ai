@@ -60,6 +60,27 @@ const MusicLibrary = () => {
         <p className="text-zinc-400">
           {song.artist}
         </p>
+       <div className="mt-3">
+  <span
+    className={`px-3 py-1 rounded-full text-sm font-medium ${
+      song.suggestedMood === "happy"
+        ? "bg-green-500/20 text-green-400"
+        : song.suggestedMood === "sad"
+        ? "bg-blue-500/20 text-blue-400"
+        : song.suggestedMood === "angry"
+        ? "bg-red-500/20 text-red-400"
+        : "bg-zinc-500/20 text-zinc-400"
+    }`}
+  >
+    {song.suggestedMood === "happy"
+      ? "😊 Happy"
+      : song.suggestedMood === "sad"
+      ? "😢 Sad"
+      : song.suggestedMood === "angry"
+      ? "😠 Angry"
+      : "😐 Neutral"}
+  </span>
+</div>
         <button
             onClick={() => setCurrentSong(song._id)}
             className="mt-3 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg"
