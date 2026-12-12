@@ -7,6 +7,7 @@ const MoodDetection = () => {
   const [error, setError] = useState("");
   const [faceDetected,setFaceDetected] = useState(false);
   const [facialExpression, setFacialExpression] = useState("Unknown");
+  const [detectedMood, setDetectedMood] = useState("Unknown");
 
   const startCamera = async () => {
     try {
@@ -89,10 +90,12 @@ if (results.faceBlendshapes.length > 0) {
   const smileScore = (smileLeft + smileRight) / 2;
 
   if (smileScore > 0.5) {
-    setFacialExpression("Smiling 😊");
-  } else {
-    setFacialExpression("Neutral Expression 😐");
-  }
+     setFacialExpression("Smiling 😊");
+  setDetectedMood("Happy");
+} else {
+  setFacialExpression("Neutral Expression 😐");
+  setDetectedMood("Neutral");
+}
 }
 }
 
@@ -175,6 +178,10 @@ if (results.faceBlendshapes.length > 0) {
 
 <p className="text-purple-400 mt-3">
   Facial Expression: {facialExpression}
+</p>
+
+<p className="text-green-400 mt-3">
+  Detected Mood: {detectedMood}
 </p>
 </div>
   );
