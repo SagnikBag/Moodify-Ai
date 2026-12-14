@@ -16,6 +16,35 @@ const MoodDetection = () => {
   const [loadingSongs, setLoadingSongs] = useState(true);
   const [recommendedSongs, setRecommendedSongs] = useState([]);
 
+
+  useEffect(() => {
+  let isMounted = true;
+
+  const loadModel = async () => {
+    try {
+      const model = await createFaceLandmarker();
+
+      if (!isMounted) {
+        model.close();
+        return;
+      }
+
+      faceLandmarkerRef.current = model;
+
+      console.log("Face Detection Model Ready!");
+    } catch (error) {
+      console.error("Model Loading Error:", error);
+      setError("Failed to load AI model.");
+    }
+  };
+
+  loadModel();
+
+  return () => {
+    isMounted = false;
+    faceLandmarkerRef.current?.close();
+  };
+}, []);
   useEffect(() => {
   const fetchSongs = async () => {
     try {
@@ -33,6 +62,21 @@ const MoodDetection = () => {
 
   fetchSongs();
 }, []);
+
+useEffect(() => {
+  if (detectedMood === "Unknown") {
+    setRecommendedSongs([]);
+    return;
+  }
+
+  const matchingSongs = songs.filter(
+    (song) => song.finalMood === detectedMood.toLowerCase()
+  );
+
+  setRecommendedSongs(matchingSongs);
+
+  console.log("Recommended Songs:", matchingSongs);
+}, [detectedMood, songs]);
   const startCamera = async () => {
     try {
       setError("");
@@ -129,24 +173,21 @@ const detectFace = () => {
     if (smileScore > 0.5) {
       setFacialExpression("Smiling 😊");
       setDetectedMood("Happy");
-      recommendSongs("happy");
 
     } else if (frownScore > 0.5) {
       setFacialExpression("Frowning 😟");
       setDetectedMood("Sad");
-      recommendSongs("sad");
     } else if (
       browDownScore > 0.5 &&
       mouthPressScore > 0.5
     ) {
       setFacialExpression("Angry Expression 😠");
       setDetectedMood("Angry");
-      recommendSongs("angry");
 
     } else {
       setFacialExpression("Neutral Expression 😐");
       setDetectedMood("Neutral");
-      recommendSongs("neutral");
+      
     }
   }
 };
