@@ -3,4 +3,4 @@ uvicorn
 librosa
 numpy
 soundfile
-python-ultipart
+python-multipart==0.0.34
