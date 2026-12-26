@@ -9,8 +9,6 @@ def classify_song_mood(features):
     energy = features["energy"]
     zcr = features["zero_crossing_rate"]
 
-    # Experimental rule-based classification
-
     if energy >= 0.22 and zcr >= 0.08:
         return "angry"
 
@@ -26,40 +24,51 @@ def classify_song_mood(features):
 
 def analyze_audio(file_path):
 
-    # Load audio file
+    # Load audio with lower sample rate
     audio, sample_rate = librosa.load(
         file_path,
-        sr=22050,
-        mono=True
+        sr=11025,
+        mono=True,
+        dtype=np.float32
     )
 
     # Calculate duration
-    duration = librosa.get_duration(
-        y=audio,
-        sr=sample_rate
-    )
+    duration = len(audio) / sample_rate
+
+    # Use a larger hop length to reduce memory usage
+    hop_length = 1024
 
     # Calculate tempo
     tempo, beats = librosa.beat.beat_track(
         y=audio,
-        sr=sample_rate
+        sr=sample_rate,
+        hop_length=hop_length
     )
 
     # Calculate energy
-    rms = librosa.feature.rms(y=audio)
+    rms = librosa.feature.rms(
+        y=audio,
+        hop_length=hop_length
+    )
     energy = float(np.mean(rms))
+    del rms
 
     # Calculate spectral centroid
     spectral_centroid = librosa.feature.spectral_centroid(
         y=audio,
-        sr=sample_rate
+        sr=sample_rate,
+        hop_length=hop_length
     )
-
     centroid = float(np.mean(spectral_centroid))
+    del spectral_centroid
 
     # Calculate zero crossing rate
-    zero_crossing = librosa.feature.zero_crossing_rate(y=audio)
+    zero_crossing = librosa.feature.zero_crossing_rate(
+        y=audio,
+        hop_length=hop_length
+    )
     zcr = float(np.mean(zero_crossing))
+    del zero_crossing
 
     # Store audio features
     features = {
@@ -71,9 +80,6 @@ def analyze_audio(file_path):
     }
 
     # Predict song mood
-    mood = classify_song_mood(features)
-
-    # Add predicted mood
-    features["mood"] = mood
+    features["mood"] = classify_song_mood(features)
 
     return features
